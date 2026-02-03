@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Do Not Click 👀</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #000;
+    color: white;
+    font-family: monospace;
+    overflow: hidden;
+  }
+
+  #msg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.4s ease;
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 20px;
+    animation: float 4s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes float {
+    from {
+      transform: translateY(100vh) scale(1);
+      opacity: 1;
+    }
+    to {
+      transform: translateY(-10vh) scale(1.8);
+      opacity: 0;
+    }
+  }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+  }
+</style>
+</head>
+<body>
+
+<div id="msg">DON’T CLICK THIS.</div>
+<canvas id="canvas"></canvas>
+
+<script>
+const msg = document.getElementById("msg");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let clicks = 0;
+let chaos = false;
+
+const texts = [
+  "I said don’t.",
+  "You don’t listen, do you?",
+  "Okay now I’m judging you.",
+  "Wow. Persistent.",
+  "Fine. One more click.",
+  "LAST WARNING."
+];
+
+msg.addEventListener("click", () => {
+  clicks++;
+
+  if (clicks <= texts.length) {
+    msg.textContent = texts[clicks - 1];
+    msg.style.transform = `translate(-50%, -50%) rotate(${Math.random()*20-10}deg)`;
+  } else {
+    unleash();
+  }
+});
+
+function unleash() {
+  msg.textContent = "💥 TOO LATE 💥";
+  chaos = true;
+
+  setInterval(spawnHeart, 100);
+  setInterval(shakeScreen, 50);
+  requestAnimationFrame(draw);
+}
+
+function spawnHeart() {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.textContent = Math.random() > 0.5 ? "❤️" : "💔";
+  heart.style.left = Math.random() * innerWidth + "px";
+  heart.style.animationDuration = 2 + Math.random() * 3 + "s";
+  document.body.appendChild(heart);
+
+  setTimeout(() => heart.remove(), 5000);
+}
+
+function shakeScreen() {
+  document.body.style.transform =
+    `translate(${Math.random()*10-5}px, ${Math.random()*10-5}px)`;
+}
+
+let particles = [];
+for (let i = 0; i < 200; i++) {
+  particles.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    dx: Math.random()*2-1,
+    dy: Math.random()*2-1
+  });
+}
+
+function draw() {
+  if (!chaos) return;
+
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = "white";
+  particles.forEach(p => {
+    p.x += p.dx;
+    p.y += p.dy;
+
+    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+
+    ctx.fillRect(p.x, p.y, 2, 2);
+  });
+
+  requestAnimationFrame(draw);
+}
+
+window.onresize = () => {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+};
+</script>
+
+</body>
+</html>
